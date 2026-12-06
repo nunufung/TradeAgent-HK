@@ -1,0 +1,401 @@
+{
+  "source": "Yahoo Finance HKD daily bars; adjusted with adjclose/close; extracted 2026-12-06",
+  "runs": [
+    {
+      "cost_bps_per_side": 20,
+      "train_sessions": 252,
+      "fold_sessions": 63,
+      "tickers": [
+        "0700",
+        "1810",
+        "9988"
+      ],
+      "folds": [
+        {
+          "first": "2022-02-14",
+          "last": "2022-05-18",
+          "net_returns": {
+            "q_learning": -0.036331778386145985,
+            "momentum": -0.2952580884214576,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2022-05-19",
+          "last": "2022-08-17",
+          "net_returns": {
+            "q_learning": -0.13881536947102302,
+            "momentum": 0.07502123371086467,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2022-08-18",
+          "last": "2022-11-16",
+          "net_returns": {
+            "q_learning": 0.05732436318598855,
+            "momentum": -0.0737516068267372,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2022-11-17",
+          "last": "2023-02-21",
+          "net_returns": {
+            "q_learning": 0.0578001260355403,
+            "momentum": 0.0068308834073007585,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2023-02-22",
+          "last": "2023-05-25",
+          "net_returns": {
+            "q_learning": -0.10507564409038728,
+            "momentum": -0.21331466536507937,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2023-05-29",
+          "last": "2023-08-25",
+          "net_returns": {
+            "q_learning": 0.0,
+            "momentum": 0.00972142422547928,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2023-08-28",
+          "last": "2023-11-28",
+          "net_returns": {
+            "q_learning": -0.16915760081876496,
+            "momentum": 0.1707710029814553,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2023-11-29",
+          "last": "2024-03-01",
+          "net_returns": {
+            "q_learning": -0.09385790589704301,
+            "momentum": -0.24847771352928216,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2024-03-04",
+          "last": "2024-06-05",
+          "net_returns": {
+            "q_learning": 0.08866290428700685,
+            "momentum": 0.28435469131445745,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2024-06-06",
+          "last": "2024-09-04",
+          "net_returns": {
+            "q_learning": -0.052860247628256585,
+            "momentum": -0.09836431444502947,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2024-09-05",
+          "last": "2024-12-06",
+          "net_returns": {
+            "q_learning": 0.26514844137587223,
+            "momentum": 0.37747548531178055,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2024-12-09",
+          "last": "2025-03-13",
+          "net_returns": {
+            "q_learning": 0.14835524654734966,
+            "momentum": 0.687388341064868,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2025-03-14",
+          "last": "2025-06-17",
+          "net_returns": {
+            "q_learning": -0.04683823180028457,
+            "momentum": -0.2850882144743794,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2025-06-18",
+          "last": "2025-09-15",
+          "net_returns": {
+            "q_learning": -0.02763736206812417,
+            "momentum": 0.23334555196298723,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2025-09-16",
+          "last": "2025-12-16",
+          "net_returns": {
+            "q_learning": -0.17196613813216322,
+            "momentum": -0.05573026049059204,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2025-12-17",
+          "last": "2026-03-23",
+          "net_returns": {
+            "q_learning": -0.08300961076037272,
+            "momentum": -0.21925095861491384,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2026-03-24",
+          "last": "2026-06-26",
+          "net_returns": {
+            "q_learning": -0.1657115365721381,
+            "momentum": -0.18114776276724187,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2026-06-29",
+          "last": "2026-09-24",
+          "net_returns": {
+            "q_learning": -0.025644312257232293,
+            "momentum": -0.17120562201895184,
+            "cash": 0.0
+          }
+        }
+      ],
+      "metrics": {
+        "q_learning": {
+          "net_return": -0.46407538891082023,
+          "max_drawdown": 0.5378727353309349,
+          "traded_sides": 399,
+          "cash_fraction": 0.5291005291005291,
+          "sessions": 1134
+        },
+        "momentum": {
+          "net_return": -0.413646294921006,
+          "max_drawdown": 0.5952527652890107,
+          "traded_sides": 258,
+          "cash_fraction": 0.2742504409171076,
+          "sessions": 1134
+        },
+        "cash": {
+          "net_return": 0.0,
+          "max_drawdown": -0.0,
+          "traded_sides": 0,
+          "cash_fraction": 1.0,
+          "sessions": 1134
+        }
+      },
+      "scope": "Fixed-universe stock simulation with idealized next opens; not 10:00 trading, option P/L, or a live signal."
+    },
+    {
+      "cost_bps_per_side": 40,
+      "train_sessions": 252,
+      "fold_sessions": 63,
+      "tickers": [
+        "0700",
+        "1810",
+        "9988"
+      ],
+      "folds": [
+        {
+          "first": "2022-02-14",
+          "last": "2022-05-18",
+          "net_returns": {
+            "q_learning": -0.12506634525376925,
+            "momentum": -0.3064776250055189,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2022-05-19",
+          "last": "2022-08-17",
+          "net_returns": {
+            "q_learning": -0.13187368461611138,
+            "momentum": 0.049452069036636015,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2022-08-18",
+          "last": "2022-11-16",
+          "net_returns": {
+            "q_learning": 0.017783451052132193,
+            "momentum": -0.08666721462903926,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2022-11-17",
+          "last": "2023-02-21",
+          "net_returns": {
+            "q_learning": -0.011941367060799735,
+            "momentum": -0.040494077260045724,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2023-02-22",
+          "last": "2023-05-25",
+          "net_returns": {
+            "q_learning": -0.16015876407826102,
+            "momentum": -0.22116575353747414,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2023-05-29",
+          "last": "2023-08-25",
+          "net_returns": {
+            "q_learning": 0.0,
+            "momentum": -0.028039273915125174,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2023-08-28",
+          "last": "2023-11-28",
+          "net_returns": {
+            "q_learning": -0.20183148221569314,
+            "momentum": 0.14751911574864285,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2023-11-29",
+          "last": "2024-03-01",
+          "net_returns": {
+            "q_learning": -0.11023090130222457,
+            "momentum": -0.2866698349372434,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2024-03-04",
+          "last": "2024-06-05",
+          "net_returns": {
+            "q_learning": 0.009822336429340384,
+            "momentum": 0.24378619034521853,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2024-06-06",
+          "last": "2024-09-04",
+          "net_returns": {
+            "q_learning": -0.05984429635867783,
+            "momentum": -0.13034010919142558,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2024-09-05",
+          "last": "2024-12-06",
+          "net_returns": {
+            "q_learning": 0.2227313183106412,
+            "momentum": 0.3555459869419628,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2024-12-09",
+          "last": "2025-03-13",
+          "net_returns": {
+            "q_learning": 0.27839226767940795,
+            "momentum": 0.6538762679741539,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2025-03-14",
+          "last": "2025-06-17",
+          "net_returns": {
+            "q_learning": -0.13493042186647752,
+            "momentum": -0.3186918441287706,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2025-06-18",
+          "last": "2025-09-15",
+          "net_returns": {
+            "q_learning": -0.06615047752660053,
+            "momentum": 0.19438826036855428,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2025-09-16",
+          "last": "2025-12-16",
+          "net_returns": {
+            "q_learning": -0.20699166715498862,
+            "momentum": -0.07633850202392867,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2025-12-17",
+          "last": "2026-03-23",
+          "net_returns": {
+            "q_learning": -0.1466743860891121,
+            "momentum": -0.24087268318060562,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2026-03-24",
+          "last": "2026-06-26",
+          "net_returns": {
+            "q_learning": -0.18030459324573156,
+            "momentum": -0.2038247006755327,
+            "cash": 0.0
+          }
+        },
+        {
+          "first": "2026-06-29",
+          "last": "2026-09-24",
+          "net_returns": {
+            "q_learning": -0.10423965788532363,
+            "momentum": -0.19738448503381978,
+            "cash": 0.0
+          }
+        }
+      ],
+      "metrics": {
+        "q_learning": {
+          "net_return": -0.728624905593211,
+          "max_drawdown": 0.7585340201358424,
+          "traded_sides": 349,
+          "cash_fraction": 0.5546737213403881,
+          "sessions": 1134
+        },
+        "momentum": {
+          "net_return": -0.6505465480043993,
+          "max_drawdown": 0.664137107434407,
+          "traded_sides": 258,
+          "cash_fraction": 0.2742504409171076,
+          "sessions": 1134
+        },
+        "cash": {
+          "net_return": 0.0,
+          "max_drawdown": -0.0,
+          "traded_sides": 0,
+          "cash_fraction": 1.0,
+          "sessions": 1134
+        }
+      },
+      "scope": "Fixed-universe stock simulation with idealized next opens; not 10:00 trading, option P/L, or a live signal."
+    }
+  ]
+}
