@@ -1,4 +1,6 @@
-# Daily DeepSeek research and delivery policy
+# Legacy GitHub DeepSeek research and delivery policy
+
+> Since 2026-12-08, GitHub no longer schedules daily DeepSeek analysis or automatic Telegram morning reports. ChatGPT produces the daily card independently. The controls and timing below describe the retained legacy runner and its former schedule, not a currently active schedule. Explicit on-demand requests can still incur API usage.
 
 Automatic morning research uses `daily_runner.py`; the daily workflow no longer runs paid research on pushes or sends PDFs plus a separate summary. Automatic Telegram ticker polling is disabled. Explicit stock requests through the existing Telegram bridge are supported as separately requested work. Explicitly manually dispatched stock research remains an additional, separate expense and does not share the morning budget.
 
