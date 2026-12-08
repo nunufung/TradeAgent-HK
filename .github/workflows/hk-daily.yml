@@ -1,12 +1,7 @@
 name: HK Daily Report
 
 on:
-  schedule:
-    - cron: '0 2 * * *'   # 10:00 HKT: start analysis after the market opens
-    - cron: '10 2 * * *'  # 10:10 HKT: research backup; existing claim prevents duplicate API sessions
-    - cron: '20 2 * * *'  # 10:20 HKT: research backup
-    - cron: '47 2 * * *'  # 10:47 HKT: send completed research if available
-    - cron: '53 2 * * *'  # 10:53 HKT: final backup; delayed sessions may continue
+  # Scheduled morning analysis is delivered in ChatGPT; legacy runs are on demand.
   push:
     branches: [main]
     paths: ['.github/daily-run-request.json']
