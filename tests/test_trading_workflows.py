@@ -7,7 +7,7 @@ from market_recommendations import write_recommendations, build_recommendations
 from final_summary import render_final_summary
 from daily_delivery import validate_summary, fallback_summary
 from test_recommendations import signals
-NOW = datetime(2026, 10, 7, 6, 15, tzinfo=HKT)
+NOW = datetime(2026, 10, 7, 10, 15, tzinfo=HKT)
 def trades():
     return [{'id':str(i), 'status':'closed', 'entry_at':'2026-10-01T10:00:00+08:00',
              'exit_at':f'2026-10-0{i+2}T11:00:00+08:00', 'net_pnl':pnl, 'capital_at_risk':1000,

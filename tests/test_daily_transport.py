@@ -232,7 +232,7 @@ class DailyTransportTests(unittest.TestCase):
             audit = json.loads((root/'daily_research_status.json').read_text())
             self.assertEqual(audit['reviewed_underlyings'], 0)
 
-    def test_delivery_waits_for_extended_research_and_has_a_final_slot(self):
+    def test_retained_delivery_enforces_research_window(self):
         import shutil
         import textwrap
         if not shutil.which('node'):
@@ -262,8 +262,14 @@ console.log(JSON.stringify(outputs));
                 self.assertEqual(outputs['skip'], skip, (step_name, clock))
                 if clock < '10:00':
                     self.assertNotIn('artifacts_queried', outputs)
-        self.assertIn("cron: '0 2 * * *'", source)
-        self.assertIn("cron: '53 2 * * *'", source)
+
+    def test_legacy_daily_workflow_has_only_explicit_triggers(self):
+        source = Path('.github/workflows/hk-daily.yml').read_text()
+        triggers = source.split('\non:\n', 1)[1].split('\nenv:\n', 1)[0]
+        self.assertNotRegex(triggers, r'(?m)^\s*(?:schedule|cron)\s*:')
+        for name in ('push', 'workflow_dispatch', 'workflow_call'):
+            self.assertRegex(triggers, rf'(?m)^  {name}:')
+        self.assertIn("paths: ['.github/daily-run-request.json']", triggers)
 
     def test_runner_does_not_fetch_or_analyze_before_1000(self):
         clock = Mock()
