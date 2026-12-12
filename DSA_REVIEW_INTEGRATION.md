@@ -18,3 +18,7 @@ The Douyin demo shows [Daily Stock Analysis (DSA)](https://github.com/ZhuLinsen/
 Wrong ticker, index, missing timestamp, future report or more than 26 hours of age are rejected. The age is measured at the original cutoff and is a report-only screen, not a live option quote check. DSA creation time cannot prove publication before the card, when the underlying quotes were recorded, or that anything filled. Independently verify the source and time before using the comparison; if material, mark missing evidence rather than scoring a trade. DSA's action labels and levels are never treated as the TradeAgent-HK signal, a fill, or a change to its risk rules.
 
 The 10:00 HKT ChatGPT card, after-close report, current strategy and all schedules are unchanged. No new service, account, paid API, order path, or alert is required by this importer. If there is no saved DSA report, omit the comparison; the normal review still works.
+
+## Dashboard worksheet
+
+Open **每日建議 → 收市覆盤** on the Hugging Face dashboard. Enter the original card's stock code, cutoff (HKT, including reported seconds when applicable) and action, then optionally paste the comparison command's JSON output. Enter the original review date, actual close and independently established trigger and fill status. The worksheet treats the DSA result as a reference, and does not score an unstated direction or turn a price crossing into a fill. This form operates only in the current browser tab; nothing is published, stored, synced, or sent by the worksheet. It does not fetch ChatGPT cards or start a DSA run.
