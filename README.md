@@ -24,6 +24,10 @@ Take-profit handling starts at 50–70% of original premium captured. Losses gre
 
 The reviewed Psychology of Money risk skill is loaded into four-analyst research. Project option rules take precedence. Conversion, provenance and runtime audit details are in [BOOK_TO_SKILL.md](BOOK_TO_SKILL.md).
 
+## Daily Stock Analysis comparison
+
+Use the [offline DSA review importer](DSA_REVIEW_INTEGRATION.md) to compare an already saved upstream analyst report with the original TradeAgent-HK card, without starting a new analysis or changing schedules.
+
 ## FinRL strategy research
 
 The optional [FinRL integration](FINRL_INTEGRATION.md) adds HK stock reinforcement-learning training and held-out backtesting, with A2C/PPO and optional DDPG/SAC/TD3, cost assumptions and benchmark comparisons. Run it through **Actions → FinRL Research → Run workflow** or the local CLI. Saved results can feed the daily strategy-backtest section through the existing explicit research-input setting. Training runs separately; outputs are historical stock simulations and cannot authorize option entries.
