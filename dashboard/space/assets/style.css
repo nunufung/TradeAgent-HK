@@ -89,3 +89,17 @@ a:hover{color:var(--cyan)}
 .lookup-actions button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:1110px){.lookup-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.lookup-form,.lookup-content{grid-template-columns:1fr}.lookup-actions{flex-direction:column}.lookup-actions .outline-btn{text-align:center}}
+
+/* Private, in-page close-review worksheet. */
+.close-review{margin:18px 0}
+.close-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.close-review fieldset,.close-review-summary>div{min-width:0;margin:0;padding:12px;border:1px solid #2b3b53;border-radius:12px;overflow-wrap:anywhere}
+.close-review legend,.close-review h3{color:#b5f3ed;font-weight:650}
+.close-review label{display:grid;gap:5px;margin:0 0 10px}
+.close-review input,.close-review select,.close-review textarea{box-sizing:border-box;width:100%;min-width:0;padding:8px;color:#e5edf9;background:#101b2f;border:1px solid #40536e;border-radius:7px;font:inherit;color-scheme:dark}
+.close-review textarea{resize:vertical}
+.close-review a,.close-review #close-review-scores{color:#b5f3ed}
+.close-review #close-review-message{color:#ffe0a2}
+.close-review-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.close-review [hidden]{display:none!important}
+@media(max-width:800px){.close-review-grid{grid-template-columns:1fr}.close-review input,.close-review select,.close-review textarea{font-size:16px}}

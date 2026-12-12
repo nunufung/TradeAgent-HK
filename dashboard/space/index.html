@@ -8,6 +8,7 @@
   <title>TradeAgent-HK | Intelligence Dashboard</title>
   <link rel="stylesheet" href="./assets/style.css" />
   <script src="./assets/app.js" defer></script>
+  <script src="./assets/close-review.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -176,6 +177,45 @@
             <p id="ideas-reason">尚未取得同日研究結果。</p>
             <div class="tagline" id="ideas-date">研究日期：未取得</div>
           </div>
+          <section class="panel pad close-review" aria-labelledby="close-review-title">
+            <div class="eyebrow muted">POST-CLOSE · LOCAL ONLY</div>
+            <h2 id="close-review-title">收市覆盤</h2>
+            <p>並排對照 10 點原卡、獨立 DSA 意見同實際市況。輸入只留喺今次開啟嘅頁面，唔會上載或儲存。</p>
+            <form id="close-review-form" autocomplete="off">
+              <div class="close-review-grid">
+                <fieldset><legend>10 點原判斷</legend>
+                  <label>港股代號<input id="close-review-ticker" inputmode="numeric" maxlength="5" placeholder="例：00700" required /></label>
+                  <label>原卡分析截止（香港時間）<input id="close-review-cutoff" type="datetime-local" step="1" required /></label>
+                  <label>原卡判斷<select id="close-review-action" required><option value="">請選擇</option><option>WAIT</option><option>BUY</option><option>SELL</option><option>HOLD</option><option>NO_TRADE</option><option>REDUCE</option></select></label>
+                  <label>原卡參考價（HK$）<input id="close-review-reference" inputmode="decimal" maxlength="14" /></label>
+                  <label>原卡方向（如有）<select id="close-review-direction"><option value="">冇方向／不計分</option><option value="up">睇升</option><option value="down">睇跌</option></select></label>
+                </fieldset>
+                <fieldset><legend>DSA 獨立意見</legend>
+                  <label>匯入器輸出 JSON（可留空）<textarea id="close-review-json" maxlength="16384" rows="6" spellcheck="false"></textarea></label>
+                  <p><a href="https://github.com/nunufung/TradeAgent-HK/blob/main/DSA_REVIEW_INTEGRATION.md" target="_blank" rel="noopener noreferrer">DSA 匯入步驟 ↗</a></p>
+                  <small>只核對報告建立時間，唔代表已發布、報價有效或成交。</small>
+                </fieldset>
+                <fieldset><legend>實際市況</legend>
+                  <label>原卡覆盤到期日<input id="close-review-horizon" type="date" /></label>
+                  <label>到期日實際收市價（HK$）<input id="close-review-close" inputmode="decimal" maxlength="14" /></label>
+                  <label>原入場條件有冇觸發<select id="close-review-trigger"><option value="unknown">未核實</option><option value="not-triggered">未觸發</option><option value="triggered">已核實觸發</option></select></label>
+                  <label>成交證據<select id="close-review-fill"><option value="unknown">未核實</option><option value="not-filled">確認未成交</option><option value="filled">已核實成交</option></select></label>
+                  <small>唔好單憑全日高低位當作已確認入場或成交。</small>
+                </fieldset>
+              </div>
+              <div class="close-review-buttons"><button type="button" class="outline-btn" id="close-review-preview" disabled>顯示對照</button><button type="reset" class="outline-btn">清除</button></div>
+              <p id="close-review-message" role="status"></p>
+            </form>
+            <div id="close-review-results" aria-live="polite" hidden>
+              <div class="close-review-grid close-review-summary">
+                <div><h3>10 點原卡</h3><p id="close-review-card"></p></div>
+                <div><h3>DSA 對照</h3><p id="close-review-dsa"></p></div>
+                <div><h3>實際市況</h3><p id="close-review-actual"></p></div>
+              </div>
+              <p id="close-review-scores"></p>
+              <small>根據你填入嘅資料顯示，唔會自行驗證行情或成交。方向命中唔係交易勝率。</small>
+            </div>
+          </section>
           <div class="section-header"><div><div class="eyebrow muted">EQUITY SHORTLIST</div><h2>當日研究股票</h2></div></div>
           <div id="ideas-list" class="idea-list"><div class="panel pad">未有可用研究建議。</div></div>
           <div class="panel pad" style="margin-top:18px"><div class="eyebrow muted">OPTION DISCIPLINE</div><h2>期權決策 · 不提供自動開倉訊號</h2>

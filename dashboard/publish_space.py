@@ -17,7 +17,7 @@ ALLOWED = {
     "README.md", "index.html", "assets/app.js", "assets/style.css",
     "data/dashboard.json",
     "server.py", "live_data.py", "research_runner.py", "requirements.txt",
-    "assets/live-lookup.js",
+    "assets/live-lookup.js", "assets/close-review.js",
     "research-requirements.txt",
 }
 
