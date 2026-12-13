@@ -5,22 +5,15 @@ from contextlib import redirect_stdout
 from copy import deepcopy
 from datetime import date, datetime
 import json
-import os
 import sys
 from zoneinfo import ZoneInfo
 
 
 def research(packet, *, graph_factory=None, default_config=None):
     if graph_factory is None:
-        from tradingagents.graph.trading_graph import TradingAgentsGraph
-        from tradingagents.default_config import DEFAULT_CONFIG
-        graph_factory=TradingAgentsGraph; default_config=DEFAULT_CONFIG
-    if not os.getenv('DEEPSEEK_API_KEY'): raise RuntimeError('DeepSeek not configured')
-    os.environ['OPENAI_API_KEY']=os.environ['DEEPSEEK_API_KEY']
+        raise RuntimeError('Dashboard model execution retired; use ChatGPT.')
     config=deepcopy(default_config or {})
-    config.update(llm_provider='openai',backend_url='https://api.deepseek.com/v1',
-                  deep_think_llm='deepseek-chat',quick_think_llm='deepseek-chat',
-                  output_language='Traditional Chinese',max_debate_rounds=1,
+    config.update(                  output_language='Traditional Chinese',max_debate_rounds=1,
                   max_risk_discuss_rounds=1,max_tool_rounds=3,max_tokens=1500,
                   llm_max_retries=1,max_recur_limit=80,checkpoint_enabled=False)
     config['data_vendors']={'core_stock_apis':'yfinance','technical_indicators':'yfinance',

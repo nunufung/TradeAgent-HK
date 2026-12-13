@@ -19,12 +19,12 @@ class LateRecoveryTests(unittest.TestCase):
         clock = Mock()
         clock.now.return_value = now
         clock.combine = datetime.combine
-        with temporary_cwd() as root, patch.dict(os.environ, {'DAILY_ALLOW_LATE': 'true', 'DEEPSEEK_API_KEY': 'test'}), patch('daily_runner.datetime', clock), patch('daily_runner.refresh_public_options', return_value=None), patch('daily_runner.gateway') as gate, patch('daily_runner.subprocess.Popen') as spawn, patch('daily_runner.build_reviews', return_value=[{'reviewed': True}]), patch('agents.opportunity_selector.generate'):
+        with temporary_cwd() as root, patch.dict(os.environ, {'DAILY_ALLOW_LATE': 'true', 'DEEPSEEK_API_KEY': 'test'}), patch('daily_runner.datetime', clock), patch('daily_runner.refresh_public_options', return_value=None), patch('daily_budget.gateway') as gate, patch('daily_runner.subprocess.Popen') as spawn, patch('daily_runner.build_reviews', return_value=[{'reviewed': True}]), patch('agents.opportunity_selector.generate'):
             (root/'final_summary.txt').write_text('研究截至：2026-11-06 15:10 HKT\n股票：條件式提議')
             (root/'stock_signals.json').write_text('{}')
             gate.return_value.__enter__.return_value = 'http://localhost:1234/v1'
             spawn.return_value.wait.return_value = 0
-            daily_runner.run()
+            daily_runner.run(historical_gateway=gate)
             spawn.return_value.wait.assert_called_once_with(timeout=2700)
             self.assertEqual(gate.call_args.kwargs['deadline'], now + timedelta(minutes=45))
             audit = json.loads((root/'daily_research_status.json').read_text())
@@ -38,7 +38,8 @@ class LateRecoveryTests(unittest.TestCase):
         with temporary_cwd() as root, patch('daily_budget.datetime', clock), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}):
             budget = Budget(root/'usage.json', '2026-11-06')
             response = Response({'choices': [{'finish_reason': 'stop'}], 'usage': {'prompt_tokens': 10, 'completion_tokens': 10}})
-            with patch('daily_budget.urllib.request.urlopen', return_value=response) as upstream, gateway(budget, deadline=now + timedelta(minutes=45)) as url:
+            upstream = Mock(return_value=response)
+            with gateway(budget, deadline=now + timedelta(minutes=45), forward=upstream) as url:
                 post = transport.DailyTransportTests().post
                 self.assertEqual(post(url, {'model': 'deepseek-chat', 'messages': []})[0], 200)
                 clock.now.return_value = now + timedelta(minutes=45)
@@ -77,7 +78,7 @@ class LateRecoveryTests(unittest.TestCase):
         self.assertEqual(end.date(), now.date())
         self.assertEqual((end.hour, end.minute), (23, 50))
 
-    def test_production_workflow_late_slots_start_research_and_deliver(self):
+    def test_archived_late_slots_logic_cannot_start_production_jobs(self):
         import shutil
         import subprocess
         import textwrap
@@ -103,8 +104,7 @@ await (async()=>{BODY})();console.log(JSON.stringify(outputs));
                 self.assertEqual(outputs['skip'], expected, (step_name, clock))
                 self.assertNotIn('error', outputs)
         self.assertIn("group: hk-daily-${{ inputs.ticker != '' && 'stock' || 'daily' }}", source)
-        self.assertIn("if: inputs.ticker == '' && !inputs.recover_daily", source)
-        self.assertIn("if: always() && inputs.ticker == '' && needs.report.outputs.request_accepted != 'false'", source)
+        self.assertEqual(source.count("    if: ${{ false }}"), 3)
 
     def test_expired_push_request_cannot_start_research_or_delivery(self):
         import shutil
@@ -133,9 +133,10 @@ await (async()=>{BODY})();console.log(JSON.stringify(outputs));
         with temporary_cwd() as root, patch('daily_budget.datetime', clock), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}):
             budget = Budget(root/'usage.json', '2026-11-06')
             result = Response({'choices': [{'finish_reason': 'stop'}], 'usage': {'prompt_tokens': 100, 'completion_tokens': 2500}})
-            with patch('daily_budget.urllib.request.urlopen', return_value=result) as upstream, gateway(budget, deadline=now + timedelta(minutes=45)) as url:
+            upstream = Mock(return_value=result)
+            with gateway(budget, deadline=now + timedelta(minutes=45), forward=upstream) as url:
                 self.assertEqual(transport.DailyTransportTests().post(url, {'model': 'deepseek-chat', 'max_tokens': 4096, 'messages': []})[0], 200)
-                self.assertEqual(json.loads(upstream.call_args.args[0].data)['max_tokens'], 4096)
+                self.assertEqual(upstream.call_args.args[0]['max_tokens'], 4096)
             self.assertEqual(budget.snapshot()['actual_tokens'], 2600)
 
     def test_repair_updates_original_message_and_rejects_a_stale_receipt(self):

@@ -1,17 +1,17 @@
-"""Run the automatic morning research inside one bounded DeepSeek session."""
+"""Retired GitHub research runner; production cannot start a model call."""
 from datetime import datetime
 import json
 import os
 from pathlib import Path
 import signal
 import subprocess
-from daily_budget import Budget, gateway, HKT, RESEARCH_START, research_deadline
+from daily_budget import Budget, HKT, RESEARCH_START, research_deadline
 from daily_delivery import fallback_summary, validate_summary
 from public_option_data import refresh_public_options
 from option_review import build_reviews
 
 
-def run():
+def run(*, historical_gateway=None):
     now = datetime.now(HKT)
     allow_late = os.environ.get('DAILY_ALLOW_LATE') == 'true'
     before_start = now.time() < RESEARCH_START
@@ -23,10 +23,10 @@ def run():
     seconds = min(45 * 60, int((deadline - now).total_seconds()))
     status = 'incomplete'
     reviewed_underlyings = 0
-    reason = 'BEFORE_RESEARCH_START' if before_start else 'STARTED_AFTER_CUTOFF' if seconds <= 0 else 'INSUFFICIENT_RESEARCH_WINDOW' if seconds < 300 else 'MISSING_API_KEY'
-    if not before_start and seconds >= 300 and os.environ.get('DEEPSEEK_API_KEY'):
+    reason = 'BEFORE_RESEARCH_START' if before_start else 'STARTED_AFTER_CUTOFF' if seconds <= 0 else 'INSUFFICIENT_RESEARCH_WINDOW' if seconds < 300 else 'PROVIDER_RETIRED'
+    if not before_start and seconds >= 300 and historical_gateway is not None:
         reason = 'RESEARCH_INCOMPLETE'
-        with gateway(budget, deadline=deadline) as backend:
+        with historical_gateway(budget, deadline=deadline) as backend:
             env = dict(os.environ, TAHK_BUDGETED_DAILY='1', TAHK_SHORTLIST_LIMIT='1' if seconds < 1200 or os.environ.get('DAILY_RESEARCH_LIMIT') == '1' else '2',
                        TRADINGAGENTS_LLM_BACKEND_URL=backend, OPENAI_API_BASE=backend,
                        EVENT_NAME='schedule', REPORT_SCOPE='market')

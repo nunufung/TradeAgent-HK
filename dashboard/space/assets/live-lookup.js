@@ -23,7 +23,7 @@ async function session(){
   $('live-login').href=s.owner?s.standalone_url:'/auth/login';
   $('live-login').textContent=s.owner?'開啟獨立分析頁 ↗':'擁有者登入／開啟獨立分析頁 ↗';
   $('live-connection').textContent=s.owner
-   ?'已登入 lewisf · '+(s.futu_connected?'Futu connector 已連線':'Futu connector 未連線，使用公開行情')+' · '+(s.research_configured?'DeepSeek 已設定':'DeepSeek 未設定')
+   ?'已登入 lewisf · '+(s.futu_connected?'Futu connector 已連線':'Futu connector 未連線，使用公開行情')+' · 模型研究已移至 ChatGPT'
    :'公開行情可直接查詢；登入 lewisf 後可用私人 Futu 連線及四分析員。登入會在獨立頁面完成。';
  }catch(e){$('live-connection').textContent='行情服務尚未可用：'+e.message;}
 }

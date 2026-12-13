@@ -6,8 +6,6 @@ import argparse
 import json
 import os
 import re
-import sys
-from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -63,18 +61,11 @@ def signal_from_state(state: dict, rating: object, ticker: str) -> dict:
             'reports': reports, 'decision': _report_text(state.get('final_trade_decision'))}
 
 
-def analyze(tickers: list[str], *, signal_path: Path, report_path: Path, news_batch: dict | None = None) -> dict[str, Any]:
-    """Run TradingAgents once per underlying and save structured signals + audit reports."""
+def analyze(tickers: list[str], *, signal_path: Path, report_path: Path, news_batch: dict | None = None, graph_factory=None) -> dict[str, Any]:
+    """Keep graph contracts testable offline, without a hosted provider."""
+    if graph_factory is None:
+        raise RuntimeError("Legacy GitHub model execution retired; use ChatGPT.")
     _, book_skills = load_book_context()
-    # Preserve this project's main.py for recommendations after in-process analysis.
-    sys.path.append(str(Path(__file__).resolve().parent / 'tradingagents'))
-    from tradingagents.default_config import DEFAULT_CONFIG
-    from tradingagents.graph.trading_graph import TradingAgentsGraph
-
-    api_key = os.getenv("DEEPSEEK_API_KEY") or os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        raise RuntimeError("DEEPSEEK_API_KEY/OPENAI_API_KEY is not configured")
-    os.environ["OPENAI_API_KEY"] = api_key
 
     now = datetime.now(HKT)
     trade_date = now.strftime("%Y-%m-%d")
@@ -89,11 +80,7 @@ def analyze(tickers: list[str], *, signal_path: Path, report_path: Path, news_ba
         print(f"Four-analyst research starting: {underlying}", flush=True)
         ticker = _yahoo_ticker(raw_ticker)
         report_sections.extend([f"\n## {underlying}（{ticker}）\n"])
-        config = deepcopy(DEFAULT_CONFIG)
-        config["llm_provider"] = "openai"
-        config["deep_think_llm"] = "deepseek-reasoner"
-        config["quick_think_llm"] = "deepseek-chat"
-        config["backend_url"] = os.getenv("TRADINGAGENTS_LLM_BACKEND_URL", "https://api.deepseek.com")
+        config = {}
         config["max_debate_rounds"] = 1
         config["max_risk_discuss_rounds"] = 1
         config["output_language"] = "Traditional Chinese"
@@ -101,7 +88,7 @@ def analyze(tickers: list[str], *, signal_path: Path, report_path: Path, news_ba
         if os.environ.get('TAHK_BUDGETED_DAILY') == '1':
             from daily_budget import apply_daily_profile
             apply_daily_profile(config, os.environ['TRADINGAGENTS_LLM_BACKEND_URL'])
-        graph = TradingAgentsGraph(selected_analysts=ANALYSTS, debug=False, config=config)
+        graph = graph_factory(selected_analysts=ANALYSTS, debug=False, config=config)
         attach_news_context(graph, news_batch)
         applied_skills = attach_book_context(graph)
         workflow_skill = attach_workflow_context(graph)

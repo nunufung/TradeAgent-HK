@@ -22,17 +22,14 @@ concurrency:
 
 jobs:
   request:
-    # Extra stock research now requires an explicit manual invocation.
-    if: github.event_name != 'schedule'
+    # Retired; historical artifacts are retained.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       TELEGRAM_ALLOWED_USER_IDS: ${{ secrets.TELEGRAM_ALLOWED_USER_IDS }}
-      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-      OPENAI_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-      OPENAI_API_BASE: https://api.deepseek.com/v1
       PYTHONPATH: ${{ github.workspace }}/tradingagents:${{ github.workspace }}
     steps:
       - name: Check out repository
