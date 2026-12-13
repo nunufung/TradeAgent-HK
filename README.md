@@ -6,13 +6,11 @@ Hong Kong equity and options research using four independent TradingAgents analy
 
 The 10:00 Hong Kong time decision card now runs in ChatGPT, with a separate post-close review. The automatic GitHub/DeepSeek morning report and its Telegram copy are retired. The legacy GitHub artifact audit is manual; it does not monitor ChatGPT delivery.
 
-## Legacy GitHub research (on demand)
+## GitHub is the strategy reference, not a model runner
 
-- Explicit Telegram stock requests remain supported through the existing bridge. Automatic polling stays disabled.
-- To request paid research explicitly, manually run `HK Daily Report` with no ticker and `recover_daily=false`, or use the existing dated recovery request on `main`. Manual and on-demand research can still incur DeepSeek charges.
-- `recover_daily=true` can send a saved same-day report to Telegram without restarting research. Delivery claims and receipts remain in force for these explicit requests.
+ChatGPT applies the four research roles (technical, sentiment, news, fundamentals) and existing risk rules. This is not an execution of the original TradingAgents graph. The legacy GitHub report, on-demand, Telegram and paid option-screen jobs are retired; prior artifacts remain read-only. There is no DeepSeek primary or fallback API. Public data and independent research workflows remain separate.
 
-See [DAILY_TOKEN_POLICY.md](DAILY_TOKEN_POLICY.md) for legacy budget and delivery controls and [REPORT_FORMAT.md](REPORT_FORMAT.md) for the report format.
+See [daily flow and skills inventory](DAILY_FLOW_AND_SKILLS.md). Older documents describe historical workflows and are not instructions to restore or configure any key.
 
 ## Options research discipline
 
@@ -57,6 +55,3 @@ The [Harness2 Skill](skills/harness2/SKILL.md) is discoverable in `.agents/skill
 ## Validation
 
 Run `python -m unittest discover -s tests`. Chinese PDF tests need an available CJK font (set `TAHK_CJK_FONT` when needed). Local tests do not prove live API savings or confirmed Telegram delivery; check the next production run's token ledger and delivery receipt.
-
-
-A dated recovery request with `retry_incomplete: true` explicitly permits one repair session for that request commit, restoring the same-day token ledger and reviewing one stock within the existing total budget. It requires a confirmed same-day Telegram receipt and updates that existing notice with `editMessageText`; it does not send a second daily message. Normal schedules cannot request this extra session. Truncated model outputs remain rejected; the per-call output allowance is 4,096 tokens to accommodate the real structured analyst reports.

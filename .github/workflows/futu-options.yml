@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   screen:
+    if: ${{ false }}
     # Must run on the Mac where OpenD is signed in and listening on localhost.
     runs-on: [self-hosted, macOS]
     timeout-minutes: 120
@@ -32,7 +33,6 @@ jobs:
       FUTU_ACC_INDEX: ${{ vars.FUTU_ACC_INDEX || '0' }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
       TAHK_CJK_FONT: ${{ vars.TAHK_CJK_FONT }}
     steps:
       - name: Check out repository

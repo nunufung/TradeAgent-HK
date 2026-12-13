@@ -47,9 +47,6 @@ def main():
     if sdk=="gradio":
         connector_key=hmac.new(token.encode(),b"TradeAgent-HK/Futu-connector-signing/v1",hashlib.sha256).hexdigest()
         api.add_space_secret(repo_id=SPACE,key="CONNECTOR_SIGNING_KEY",value=connector_key)
-        deepseek = os.getenv("DEEPSEEK_API_KEY", "").strip()
-        if deepseek:
-            api.add_space_secret(repo_id=SPACE, key="DEEPSEEK_API_KEY", value=deepseek)
     api.upload_folder(repo_id=SPACE, repo_type="space", folder_path=str(FOLDER),
                       allow_patterns=sorted(ALLOWED),
                       commit_message="Update TradeAgent-HK dashboard and Futu/public lookup")

@@ -89,7 +89,7 @@
                 <div class="agent-unit"><span class="agent-glyph">◉</span><b>Sentiment</b><small>市場情緒</small><em id="agent-sentiment">待驗證</em></div>
               </div></div>
               <div class="flow-wire" aria-hidden="true"><span></span></div>
-              <div class="mission-decision"><span>03 · AI RESEARCH & RISK ENGINE</span><strong>DeepSeek × TradingAgents</strong><small>模型研究、投資辯論、香港期權風控規則</small><div id="command-decision-state" class="mission-decision-state">等待當日證據</div></div>
+              <div class="mission-decision"><span>03 · AI RESEARCH & RISK ENGINE</span><strong>ChatGPT · 四角色研究框架</strong><small>模型研究、投資辯論、香港期權風控規則</small><div id="command-decision-state" class="mission-decision-state">等待當日證據</div></div>
               <div class="flow-wire" aria-hidden="true"><span></span></div>
               <div class="mission-outputs"><div><b>04 · STOCK IDEAS</b><span id="command-stock-idea">未有同日建議</span></div><div><b>04 · OPTION RESEARCH</b><span id="command-option-idea">待完整風控</span></div><div><b>04 · DELIVERY</b><span id="command-telegram-route">未驗證</span></div></div>
               <div class="mission-caption">彩色線條是介面動畫；只有經 GitHub artifact 審核嘅狀態先被標示為完成。</div>
@@ -97,11 +97,11 @@
             <div class="command-aside">
               <div class="panel mission-side"><div class="eyebrow muted">TODAY'S INTELLIGENCE</div><h2>每日研究方向</h2><div id="command-shortlist" class="command-shortlist">正在讀取每日研究……</div><button type="button" class="outline-btn command-jump" id="open-ideas">查看完整建議 ↗</button></div>
               <div class="panel mission-side"><div class="eyebrow muted">SYSTEM CONNECTIONS</div><h2>工作流監控</h2><div class="mission-services">
-                <div><span>◈ DeepSeek Research</span><b id="service-deepseek">UNVERIFIED</b></div>
+                <div><span>◈ 歷史模型研究</span><b id="service-deepseek">UNVERIFIED</b></div>
                 <div><span>⌁ Kronos</span><b id="service-kronos">UNVERIFIED</b></div>
                 <div><span>◫ Fincept</span><b id="service-fincept">UNVERIFIED</b></div>
                 <div><span>▱ Futu OpenD</span><b id="service-futu">UNVERIFIED</b></div>
-                <div><span>↗ Telegram</span><b id="service-telegram">UNVERIFIED</b></div>
+                <div><span>↗ 歷史 Telegram</span><b id="service-telegram">UNVERIFIED</b></div>
                 <div><span>◉ GitHub Snapshot</span><b id="service-snapshot">UNVERIFIED</b></div>
               </div><div class="mission-caption">模型有資料 ≠ 已通過交易驗證；Telegram ACK ≠ 已讀。</div></div>
             </div>
@@ -111,7 +111,7 @@
           <div class="kpi-grid">
             <div class="panel kpi"><div class="k-label">WATCHLIST COVERAGE <span>↗</span></div><strong id="kpi-stocks">—</strong><div class="k-foot">香港股票 / ETF · 公開研究</div></div>
             <div class="panel kpi"><div class="k-label">DAILY RESEARCH <span>◎</span></div><strong id="kpi-research" class="metric-word">—</strong><div class="k-foot" id="kpi-health-day">狀態未驗證</div></div>
-            <div class="panel kpi"><div class="k-label">DEEPSEEK API CALLS <span>◇</span></div><strong id="kpi-api">—</strong><div class="k-foot">最近同日健康審核 · 非累積</div></div>
+            <div class="panel kpi"><div class="k-label">歷史 API 紀錄 <span>◇</span></div><strong id="kpi-api">—</strong><div class="k-foot">最近同日健康審核 · 非累積</div></div>
             <div class="panel kpi"><div class="k-label">TELEGRAM RECEIPT <span>↗</span></div><strong id="kpi-telegram" class="metric-word">—</strong><div class="k-foot">只確認 API 接受，非手機已讀</div></div>
           </div>
           <div class="two-col">
@@ -125,10 +125,10 @@
             <section class="panel health-panel">
               <div class="panel-header"><div><div class="eyebrow muted">OPERATIONAL STATUS</div><h2>系統健康狀態</h2></div><span class="chip" id="health-chip">UNVERIFIED</span></div>
               <div class="health-rows">
-                <div class="health-row"><div class="health-name"><span class="health-icon">◇</span><span>DeepSeek Research<small>TradingAgents · Daily</small></span></div><span id="health-research" class="state">—</span></div>
-                <div class="health-row"><div class="health-name"><span class="health-icon">↗</span><span>Telegram Delivery<small>API acknowledgement</small></span></div><span id="health-telegram" class="state">—</span></div>
+                <div class="health-row"><div class="health-name"><span class="health-icon">◇</span><span>歷史模型研究<small>非 ChatGPT 晨卡狀態</small></span></div><span id="health-research" class="state">—</span></div>
+                <div class="health-row"><div class="health-name"><span class="health-icon">↗</span><span>歷史 Telegram 交付<small>非現行報告</small></span></div><span id="health-telegram" class="state">—</span></div>
                 <div class="health-row"><div class="health-name"><span class="health-icon">⌁</span><span>Futu OpenD<small>Latest Mac smoke test</small></span></div><span id="health-futu" class="state">—</span></div>
-                <div class="health-row"><div class="health-name"><span class="health-icon">▥</span><span>DeepSeek Token Ledger<small>Measured daily tokens</small></span></div><span id="health-tokens" class="state">—</span></div>
+                <div class="health-row"><div class="health-name"><span class="health-icon">▥</span><span>歷史用量紀錄<small>僅已核實紀錄</small></span></div><span id="health-tokens" class="state">—</span></div>
               </div>
               <div class="panel-foot"><a id="health-source" href="https://github.com/nunufung/TradeAgent-HK/actions" target="_blank" rel="noopener noreferrer">View GitHub evidence ↗</a><span id="health-date">—</span></div>
             </section>
@@ -166,8 +166,8 @@
           <div class="panel pad lookup-request">
             <div class="eyebrow muted">REQUEST NEW ANALYSIS</div>
             <h2>需要重新執行四分析員？</h2>
-            <p>目前 Hugging Face 係公開 Static Space，無法安全地直接啟動需要 GitHub 權限及 DeepSeek API 嘅工作流。你可以用現有 GitHub Actions 手動觸發指定股票分析，再查閱 GitHub／Telegram 結果。期權合約仍須 Futu OpenD 即時鏈數據及完整 HKEX 風控驗證。</p>
-            <div class="lookup-actions"><button id="lookup-copy" class="outline-btn" type="button" disabled>複製正股代號</button><a class="outline-btn" href="https://github.com/nunufung/TradeAgent-HK/actions/workflows/telegram-stock-request.yml" target="_blank" rel="noopener noreferrer">開啟 GitHub 單股分析 ↗</a></div>
+            <p>本頁只讀公開快照。四角色研究喺 ChatGPT 進行；唔會喺 GitHub 或 Dashboard 重跑付費模型。期權仍須可核實、帶時間嘅適用報價同完整風控。</p>
+            <div class="lookup-actions"><button id="lookup-copy" class="outline-btn" type="button" disabled>複製正股代號</button></div>
           </div>
         </section>
         <section id="ideas-view" class="view">
@@ -226,8 +226,8 @@
         </section>
         <section id="models-view" class="view">
           <div class="section-header"><div><div class="eyebrow muted">MODEL TRANSPARENCY</div><h2>模型及研究流程</h2></div></div>
-          <div class="model-flow"><div><span class="flow-index">01</span><strong>Research Inputs</strong><small>Public news / Yahoo adjusted historical prices</small></div><div class="flow-arrow">→</div><div><span class="flow-index">02</span><strong>TradingAgents</strong><small>Technical · Sentiment · News · Fundamental</small></div><div class="flow-arrow">→</div><div><span class="flow-index">03</span><strong>Rule Engine</strong><small>HKEX expiry / spread / margin / event gates</small></div><div class="flow-arrow">→</div><div><span class="flow-index">04</span><strong>Delivery</strong><small>GitHub Actions → Telegram API</small></div></div>
-          <div class="two-col"><div class="panel pad"><div class="eyebrow muted">DEEPSEEK · LLM</div><h2>四分析員研究</h2><p>日常 Workflow 設定以 deepseek-chat 執行四分析員，並受 Token 預算與執行時限約束。此公開頁面不存放分析員原始 Prompt、API Key 或私人研究日誌。</p><div class="tagline">Investment / Risk Debate → Final Research Summary</div></div><div class="panel pad"><div class="eyebrow muted">MODEL VERIFICATION</div><h2>量化模型邊界</h2><p>Fincept 使用 ARIMA(1,1,1)；Kronos 輸出五日 K 線推理。圖表只展示已記錄嘅預測路徑，並非保證回報。歷史誤差同不變價格基準需要一起檢查。</p><div class="tagline">Dated forecasts · No live trading authorization</div></div></div>
+          <div class="model-flow"><div><span class="flow-index">01</span><strong>Research Inputs</strong><small>Public news / Yahoo adjusted historical prices</small></div><div class="flow-arrow">→</div><div><span class="flow-index">02</span><strong>TradingAgents</strong><small>Technical · Sentiment · News · Fundamental</small></div><div class="flow-arrow">→</div><div><span class="flow-index">03</span><strong>Rule Engine</strong><small>HKEX expiry / spread / margin / event gates</small></div><div class="flow-arrow">→</div><div><span class="flow-index">04</span><strong>Delivery</strong><small>ChatGPT · 私人晨卡及收市覆盤</small></div></div>
+          <div class="two-col"><div class="panel pad"><div class="eyebrow muted">CHATGPT · PRIVATE REPORT</div><h2>四分析員研究</h2><p>ChatGPT 按技術、情緒、新聞、基本面四個角色分開評估，再綜合反證同風控。四個係研究角色，唔係四個獨立模型；私人晨卡唔會發布喺呢度。</p><div class="tagline">Investment / Risk Debate → Final Research Summary</div></div><div class="panel pad"><div class="eyebrow muted">MODEL VERIFICATION</div><h2>量化模型邊界</h2><p>Fincept 使用 ARIMA(1,1,1)；Kronos 輸出五日 K 線推理。圖表只展示已記錄嘅預測路徑，並非保證回報。歷史誤差同不變價格基準需要一起檢查。</p><div class="tagline">Dated forecasts · No live trading authorization</div></div></div>
           <div class="panel pad"><div class="eyebrow muted">PROVENANCE</div><h2>研究文件</h2><div class="source-links"><a id="fincept-source" target="_blank" rel="noopener noreferrer" href="#">Fincept validation report ↗</a><a id="kronos-source" target="_blank" rel="noopener noreferrer" href="#">Kronos backtest report ↗</a><a href="https://github.com/nunufung/TradeAgent-HK/blob/main/PRODUCTION_HEALTH.md" target="_blank" rel="noopener noreferrer">Production health audit rules ↗</a></div></div>
         </section>
         <section id="watchlist-view" class="view">

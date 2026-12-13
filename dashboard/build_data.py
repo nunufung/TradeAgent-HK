@@ -247,8 +247,8 @@ def snapshot(*, health=None, fincept=None, kronos=None, recommendations=None, ag
         "daily_recommendations": public_recommendations(recommendations, today),
         "agent_events": public_agent_events(health, recommendations, today, agent_trace),
         "model_status": {
-            "daily_llm": {"provider": "DeepSeek", "model": "deepseek-chat",
-                          "description": "GitHub Actions bounded TradingAgents analysis"},
+            "daily_llm": {"provider": "ChatGPT", "model": None,
+                          "description": "Private decision card, not exported to dashboard"},
             "fincept": {"label": "Fincept ARIMA(1,1,1)", "generated_at": safe_text(fincept.get("generated_at"), 42),
                         "data_cutoff": safe_text(fincept.get("data_cutoff"), 12),
                         "source": "GitHub artifact / dated archived research",

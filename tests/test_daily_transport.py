@@ -61,18 +61,20 @@ class DailyTransportTests(unittest.TestCase):
         with temporary_cwd() as root, patch('daily_budget.datetime', Frozen), patch.dict(os.environ, {'DEEPSEEK_API_KEY':'test'}):
             budget = Budget(root/'usage.json', NOW.date().isoformat(), max_calls=1)
             result = {'choices':[{'finish_reason':'stop','message':{'content':'ok'}}], 'usage':{'prompt_tokens':80,'completion_tokens':30}}
-            with patch('daily_budget.urllib.request.urlopen', return_value=Response(result)) as upstream, gateway(budget) as url:
+            upstream = Mock(return_value=Response(result))
+            with gateway(budget, forward=upstream) as url:
                 self.assertEqual(self.post(url, {'model':'deepseek-chat','max_tokens':5000,'messages':[]})[0], 200)
                 self.assertEqual(self.post(url, {'model':'deepseek-chat','messages':[]})[0], 422)
                 self.assertEqual(upstream.call_count, 1)
-                forwarded = json.loads(upstream.call_args.args[0].data)
+                forwarded = upstream.call_args.args[0]
             self.assertEqual(forwarded['max_tokens'],4096)
             self.assertEqual(budget.snapshot()['actual_tokens'],110)
 
     def test_uncertain_upstream_error_remains_charged_and_is_not_retried(self):
         with temporary_cwd() as root, patch('daily_budget.datetime', Frozen), patch.dict(os.environ, {'DEEPSEEK_API_KEY':'test'}):
             budget = Budget(root/'usage.json', NOW.date().isoformat())
-            with patch('daily_budget.urllib.request.urlopen', side_effect=TimeoutError('private')) as upstream, gateway(budget) as url:
+            upstream = Mock(side_effect=TimeoutError('private'))
+            with gateway(budget, forward=upstream) as url:
                 code, error = self.post(url, {'model':'deepseek-chat','messages':[]})
                 self.assertEqual(code,422)
                 self.assertNotIn('private',json.dumps(error))
@@ -84,7 +86,8 @@ class DailyTransportTests(unittest.TestCase):
         with temporary_cwd() as root, patch('daily_budget.datetime', Frozen), patch.dict(os.environ, {'DEEPSEEK_API_KEY':'test'}):
             budget = Budget(root/'usage.json', NOW.date().isoformat())
             result = {'choices':[{'finish_reason':'length'}], 'usage':{'prompt_tokens':20,'completion_tokens':800}}
-            with patch('daily_budget.urllib.request.urlopen', return_value=Response(result)), gateway(budget) as url:
+            upstream = Mock(return_value=Response(result))
+            with gateway(budget, forward=upstream) as url:
                 self.assertEqual(self.post(url, {'model':'deepseek-chat','messages':[]})[0],422)
             self.assertEqual(budget.snapshot()['actual_tokens'],820)
             self.assertEqual(budget.snapshot()['unconfirmed_calls'],0)
@@ -94,12 +97,12 @@ class DailyTransportTests(unittest.TestCase):
         clock = Mock()
         clock.now.return_value = now
         clock.combine = datetime.combine
-        with temporary_cwd() as root, patch('daily_runner.datetime', clock), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}), patch('daily_runner.gateway') as gate, patch('daily_runner.subprocess.Popen') as spawn:
+        with temporary_cwd() as root, patch('daily_runner.datetime', clock), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}), patch('daily_budget.gateway') as gate, patch('daily_runner.subprocess.Popen') as spawn:
             (root / 'final_summary.txt').write_text('研究截至：2026-10-10 10:15 HKT\n期權：等待')
             self.save_reviewed_payload(root)
             gate.return_value.__enter__.return_value = 'http://localhost:1234/v1'
             spawn.return_value.wait.return_value = 0
-            daily_runner.run()
+            daily_runner.run(historical_gateway=gate)
             spawn.assert_called_once()
             spawn.return_value.wait.assert_called_once_with(timeout=40 * 60)
             self.assertEqual((root / 'daily_research_status.txt').read_text(), 'complete')
@@ -109,7 +112,8 @@ class DailyTransportTests(unittest.TestCase):
         clock.now.return_value = NOW.replace(hour=10,minute=50)
         with temporary_cwd() as root, patch('daily_budget.datetime', clock):
             budget = Budget(root/'usage.json', NOW.date().isoformat())
-            with patch('daily_budget.urllib.request.urlopen') as upstream, gateway(budget) as url:
+            upstream = Mock()
+            with gateway(budget, forward=upstream) as url:
                 self.assertEqual(self.post(url, {'model':'deepseek-chat','messages':[]})[0],422)
                 upstream.assert_not_called()
             self.assertEqual(budget.snapshot()['calls'],0)
@@ -165,9 +169,9 @@ class DailyTransportTests(unittest.TestCase):
     def test_timeout_kills_research_and_writes_current_waiting_report(self):
         process = Mock(pid=123)
         process.wait.side_effect = [subprocess.TimeoutExpired('bash',2700), 0]
-        with temporary_cwd(), patch('daily_runner.datetime',Frozen), patch.dict(os.environ, {'DEEPSEEK_API_KEY':'test'}), patch('daily_runner.gateway') as gate, patch('daily_runner.subprocess.Popen',return_value=process) as spawn, patch('daily_runner.os.killpg') as kill:
+        with temporary_cwd(), patch('daily_runner.datetime',Frozen), patch.dict(os.environ, {'DEEPSEEK_API_KEY':'test'}), patch('daily_budget.gateway') as gate, patch('daily_runner.subprocess.Popen',return_value=process) as spawn, patch('daily_runner.os.killpg') as kill:
             gate.return_value.__enter__.return_value = 'http://127.0.0.1:123/v1'
-            daily_runner.run()
+            daily_runner.run(historical_gateway=gate)
             kill.assert_called_once()
             self.assertIn('研究未完成',Path('final_summary.txt').read_text())
             self.assertEqual(Path('daily_research_status.txt').read_text(),'incomplete')
@@ -189,12 +193,12 @@ class DailyTransportTests(unittest.TestCase):
         clock = Mock()
         clock.now.return_value = NOW.replace(hour=10, minute=40)
         clock.combine = datetime.combine
-        with temporary_cwd() as root, patch('daily_runner.datetime', clock), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}), patch('daily_runner.gateway') as gate, patch('daily_runner.subprocess.Popen') as spawn:
+        with temporary_cwd() as root, patch('daily_runner.datetime', clock), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}), patch('daily_budget.gateway') as gate, patch('daily_runner.subprocess.Popen') as spawn:
             (root / 'final_summary.txt').write_text('研究截至：2026-10-10 10:45 HKT\n期權：條件式提議')
             self.save_reviewed_payload(root)
             gate.return_value.__enter__.return_value = 'http://localhost:1234/v1'
             spawn.return_value.wait.return_value = 0
-            daily_runner.run()
+            daily_runner.run(historical_gateway=gate)
             spawn.assert_called_once()
             self.assertEqual(spawn.call_args.kwargs['env']['TAHK_SHORTLIST_LIMIT'], '1')
             spawn.return_value.wait.assert_called_once_with(timeout=10 * 60)
@@ -206,7 +210,8 @@ class DailyTransportTests(unittest.TestCase):
         with temporary_cwd() as root, patch('daily_budget.datetime', clock), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}):
             budget = Budget(root/'usage.json', NOW.date().isoformat())
             result = {'choices': [{'finish_reason': 'stop'}], 'usage': {'prompt_tokens': 20, 'completion_tokens': 10}}
-            with patch('daily_budget.urllib.request.urlopen', return_value=Response(result)) as upstream, gateway(budget) as url:
+            upstream = Mock(return_value=Response(result))
+            with gateway(budget, forward=upstream) as url:
                 self.assertEqual(self.post(url, {'model': 'deepseek-chat', 'messages': []})[0], 200)
                 upstream.assert_called_once()
 
@@ -223,11 +228,11 @@ class DailyTransportTests(unittest.TestCase):
             self.assertEqual(audit['api_calls'], 0)
 
     def test_dated_text_without_actual_expert_review_is_not_complete(self):
-        with temporary_cwd() as root, patch('daily_runner.datetime', Frozen), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}), patch('daily_runner.gateway') as gate, patch('daily_runner.subprocess.Popen') as spawn:
+        with temporary_cwd() as root, patch('daily_runner.datetime', Frozen), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}), patch('daily_budget.gateway') as gate, patch('daily_runner.subprocess.Popen') as spawn:
             (root/'final_summary.txt').write_text('研究截至：2026-10-10 10:15 HKT\n期權：等待')
             gate.return_value.__enter__.return_value = 'http://localhost:1234/v1'
             spawn.return_value.wait.return_value = 0
-            daily_runner.run()
+            daily_runner.run(historical_gateway=gate)
             self.assertEqual((root/'daily_research_status.txt').read_text(), 'incomplete')
             audit = json.loads((root/'daily_research_status.json').read_text())
             self.assertEqual(audit['reviewed_underlyings'], 0)
@@ -287,7 +292,8 @@ console.log(JSON.stringify(outputs));
         clock.now.return_value = NOW.replace(hour=9, minute=59)
         with temporary_cwd() as root, patch('daily_budget.datetime', clock), patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test'}):
             budget = Budget(root/'usage.json', NOW.date().isoformat())
-            with patch('daily_budget.urllib.request.urlopen') as upstream, gateway(budget) as url:
+            upstream = Mock()
+            with gateway(budget, forward=upstream) as url:
                 self.assertEqual(self.post(url, {'model': 'deepseek-chat', 'messages': []})[0], 422)
                 upstream.assert_not_called()
             self.assertEqual(budget.snapshot()['calls'], 0)

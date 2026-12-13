@@ -1,3 +1,5 @@
+> **Current boundary (2026-12-13 HKT):** the Space is a public, static snapshot and local-only DSA worksheet. ChatGPT produces private reports. The older paid model routes and credential provisioning below are historical, not deployment instructions; the model endpoint is retired.
+
 # Current deployment status — 2026-10-30
 
 The live Space has been restored to the working STATIC snapshot dashboard. The Futu-first/public-fallback backend is implemented and passes focused tests, but is NOT running in the live UI. The account's free ZeroGPU runtime rejected startup with `No @spaces.GPU function detected during startup`; this CPU-only API needs CPU-capable hosting (for example an eligible Hugging Face subscription) or another backend host. No paid plan or hardware was purchased.

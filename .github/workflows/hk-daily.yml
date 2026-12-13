@@ -1,7 +1,7 @@
 name: HK Daily Report
 
 on:
-  # Scheduled morning analysis is delivered in ChatGPT; legacy runs are on demand.
+  # Historical job definitions only; ChatGPT owns current reporting.
   push:
     branches: [main]
     paths: ['.github/daily-run-request.json']
@@ -45,7 +45,7 @@ concurrency:
 
 jobs:
   requested_stock:
-    if: inputs.ticker != ''
+    if: ${{ false }}
     uses: ./.github/workflows/telegram-stock-request.yml
     with:
       ticker: ${{ inputs.ticker }}
@@ -57,12 +57,10 @@ jobs:
     outputs:
       request_accepted: ${{ steps.morning.outputs.request_accepted }}
       repair: ${{ steps.morning.outputs.repair }}
-    if: inputs.ticker == '' && !inputs.recover_daily
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     env:
-      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-      OPENAI_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
       PYTHONPATH: ${{ github.workspace }}/tradingagents:${{ github.workspace }}
     steps:
       - name: Inspect today's saved research and budget
@@ -271,7 +269,7 @@ jobs:
 
   send_morning:
     needs: report
-    if: always() && inputs.ticker == '' && needs.report.outputs.request_accepted != 'false'
+    if: ${{ false }}
     concurrency:
       group: hk-daily-telegram-delivery
       cancel-in-progress: false

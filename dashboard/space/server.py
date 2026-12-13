@@ -6,12 +6,9 @@ from collections import deque
 from datetime import datetime, timezone
 import hashlib
 import hmac
-import json
 import os
 from pathlib import Path
 import secrets
-import shutil
-import sys
 import time
 from urllib.parse import urlencode
 
@@ -29,29 +26,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent
 OWNER = 'lewisf'
-RESEARCH_ENV=Path.home()/'.cache/tradeagent-hk-research'
-
-
-async def research_python():
-    python=RESEARCH_ENV/'bin/python'
-    ready=RESEARCH_ENV/'.ready-v06'
-    if python.is_file() and ready.is_file(): return str(python)
-    uv=shutil.which('uv')
-    if not uv: raise RuntimeError('Research environment manager unavailable')
-    for args in [(uv,'venv','--python','3.11',str(RESEARCH_ENV)),
-                 (uv,'pip','install','--python',str(python),'-r',str(ROOT/'research-requirements.txt'))]:
-        child=await asyncio.create_subprocess_exec(*args,stdout=asyncio.subprocess.DEVNULL,stderr=asyncio.subprocess.DEVNULL)
-        try: result=await asyncio.wait_for(child.wait(),timeout=240)
-        except BaseException:
-            child.kill(); await child.wait(); raise
-        if result: raise RuntimeError('Research environment installation failed')
-    ready.touch()
-    return str(python)
-
 
 def require_owner(request: Request):
     if request.session.get('owner') != OWNER:
-        raise HTTPException(401,'請以 lewisf 登入後使用私人 Futu 或四分析員研究。')
+        raise HTTPException(401,'請以 lewisf 登入後使用私人 Futu 連線。')
     return OWNER
 
 
@@ -125,7 +103,7 @@ def create_app():
         session_cookie='tahk_session',https_only=True,same_site='lax',max_age=28800)
     bridge = Bridge()
     app.state.bridge = bridge
-    packets, research_jobs, research_days = {}, {}, {}
+    packets = {}
     public_requests = deque()
     pair_requests = deque()
 
@@ -151,7 +129,7 @@ def create_app():
     async def session(request: Request):
         owner=request.session.get('owner')==OWNER
         return {'owner':owner,'futu_connected':bridge.online if owner else False,
-                'research_configured':bool(os.getenv('DEEPSEEK_API_KEY')) if owner else False,
+                'research_configured':False,
                 'login_url':'/auth/login','standalone_url':'https://'+os.environ['SPACE_HOST']+'/?view=lookup' if os.getenv('SPACE_HOST') else '/?view=lookup'}
 
     @app.get('/auth/login')
@@ -205,8 +183,8 @@ def create_app():
         packet_id=secrets.token_urlsafe(24)
         packets[packet_id]={'quote':quote,'owner':OWNER if owner else None,'created':now}
         return {'packet_id':packet_id,'quote':quote,'technical':technical_summary(quote),
-                'research_available':owner and bool(os.getenv('DEEPSEEK_API_KEY')),
-                'research_note':'登入 lewisf 可執行四分析員；下方技術評論為計算結果，並非四分析員研究。' if not owner else '四分析員將另行顯示實際完成狀態。'}
+                'research_available':False,
+                'research_note':'模型研究已移至 ChatGPT；本頁技術評論為行情計算。'}
 
     @app.post('/api/device/code',dependencies=[Depends(same_origin)])
     async def pair_code(owner=Depends(require_owner)):
@@ -255,55 +233,10 @@ def create_app():
             item['future'].set_result(packet)
         return {'accepted':True}
 
-    async def run_research(job_id, quote):
-        job=research_jobs[job_id]; job['state']='PREPARING'
-        process=None
-        try:
-            python=await research_python()
-            job['state']='RUNNING'
-            process=await asyncio.create_subprocess_exec(python,str(ROOT/'research_runner.py'),
-                stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
-            output,_=await asyncio.wait_for(process.communicate(json.dumps(quote).encode()),timeout=600)
-            if process.returncode or len(output)>150000: raise RuntimeError('Research unavailable')
-            result=json.loads(output)
-            if not isinstance(result.get('reports'),dict): raise ValueError('Invalid research')
-            job.update(state='COMPLETED',result=result,completed=time.monotonic())
-        except Exception:
-            if process and process.returncode is None:
-                process.kill(); await process.wait()
-            job.update(state='FAILED',error='四分析員未完成；請檢查 DeepSeek 設定、額度或資料供應。未以技術評論冒充研究。')
-
     @app.post('/api/research',dependencies=[Depends(same_origin)])
     async def research(body: Research,owner=Depends(require_owner)):
-        if not os.getenv('DEEPSEEK_API_KEY'): raise HTTPException(503,'DeepSeek backend credential is not configured.')
-        item=packets.get(body.packet_id)
-        if not item or item['owner']!=owner or time.monotonic()-item['created']>900:
-            raise HTTPException(404,'Lookup expired; retrieve a new quote first.')
-        quote=item['quote']
-        for key,job in research_jobs.items():
-            if job['state'] in {'QUEUED','PREPARING','RUNNING'}:
-                if job['code']==quote['code']: return {'job_id':key,'state':job['state']}
-                raise HTTPException(429,'已有一項四分析員研究進行中，請稍後再試。')
-            if job['code']==quote['code'] and job['state']=='COMPLETED' and time.monotonic()-job.get('completed',job['created'])<600:
-                return {'job_id':key,'state':job['state']}
-        today=datetime.now(timezone.utc).date().isoformat()
-        count=research_days.get(today,0)
-        if count>=6: raise HTTPException(429,'今日即席研究已達6次上限；仍可查閱行情及技術評論。')
-        research_days.clear(); research_days[today]=count+1
-        if len(research_jobs)>=20: research_jobs.pop(next(iter(research_jobs)))
-        key=secrets.token_urlsafe(24)
-        research_jobs[key]={'state':'QUEUED','code':quote['code'],'created':time.monotonic()}
-        task=asyncio.create_task(run_research(key,quote))
-        app.state.tasks.add(task); task.add_done_callback(app.state.tasks.discard)
-        return {'job_id':key,'state':'QUEUED'}
+        raise HTTPException(410,'Dashboard model execution retired; use ChatGPT.')
 
-    @app.get('/api/research/{job_id}')
-    async def research_result(job_id: str,owner=Depends(require_owner)):
-        item=research_jobs.get(job_id)
-        if not item: raise HTTPException(404,'Research job expired')
-        return {key:value for key,value in item.items() if key not in {'created','completed'}}
-
-    app.state.tasks=set()
     @app.get('/')
     async def index(): return FileResponse(ROOT/'index.html')
     app.mount('/assets',StaticFiles(directory=ROOT/'assets'),name='assets')

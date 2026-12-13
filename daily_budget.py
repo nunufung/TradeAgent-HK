@@ -1,14 +1,12 @@
-"""Local DeepSeek gateway: reserve spend before forwarding, persist only usage."""
+"""Historical budget accounting; no external API transport is configured."""
 from __future__ import annotations
 
 from contextlib import contextmanager
 from datetime import datetime, time, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-import os
 from pathlib import Path
 import threading
-import urllib.request
 from zoneinfo import ZoneInfo
 
 HKT = ZoneInfo('Asia/Hong_Kong')
@@ -107,7 +105,7 @@ def apply_daily_profile(config: dict, backend: str):
                   news_article_limit=5, global_news_article_limit=3, global_news_lookback_days=2)
 
 @contextmanager
-def gateway(budget: Budget, *, deadline=None):
+def gateway(budget: Budget, *, deadline=None, forward=None):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass  # Never log headers, prompts or keys.
@@ -134,13 +132,10 @@ def gateway(budget: Budget, *, deadline=None):
                 payload = json.loads(self.rfile.read(size))
                 if not isinstance(payload, dict):
                     raise BudgetExceeded('Invalid request.')
+                if forward is None:
+                    raise BudgetExceeded('External model transport retired.')
                 ticket = budget.reserve(payload)
-                key = os.environ.get('DEEPSEEK_API_KEY','').strip()
-                if not key:
-                    raise ValueError('Missing credentials')
-                request = urllib.request.Request('https://api.deepseek.com/chat/completions',
-                    data=json.dumps(payload).encode(), headers={'Content-Type':'application/json','Authorization':'Bearer '+key},method='POST')
-                with urllib.request.urlopen(request, timeout=90) as response:
+                with forward(payload) as response:
                     body = response.read(2_000_000)
                 result = json.loads(body)
                 budget.finish(ticket,result.get('usage'))

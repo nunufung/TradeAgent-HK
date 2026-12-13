@@ -15,6 +15,7 @@ def fallback_summary(now=None, public_option_audit=None, reason=None):
               'STARTED_AFTER_CUTOFF': '啟動已過研究截止，四專家未運行',
               'INSUFFICIENT_RESEARCH_WINDOW': '剩餘研究時間不足，四專家未運行',
               'MISSING_API_KEY': '研究API未配置，四專家未運行',
+              'PROVIDER_RETIRED': '舊 GitHub 模型研究已停用；請查看 ChatGPT 晨卡',
               'RESEARCH_INCOMPLETE': '研究未完成，未形成四專家結論',
               'TACTICAL_REVIEW_INCOMPLETE': '四份分析或短線綜合覆核未齊，未形成有效期權判斷'}
     diagnostic = '研究狀態：' + causes[reason] + '。\n' if reason in causes else ''

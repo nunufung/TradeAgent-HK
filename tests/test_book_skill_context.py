@@ -78,7 +78,7 @@ class BookSkillTests(unittest.TestCase):
                 patch('traced_propagation.propagate_traced', side_effect=lambda graph, ticker, day, *_: graph.propagate(ticker, day)), \
                 patch.object(linked, 'write_news_audit'):
             root = Path(directory)
-            payload = linked.analyze(['700'], signal_path=root/'signals.json', report_path=root/'report.md', news_batch={})
+            payload = linked.analyze(['700'], signal_path=root/'signals.json', report_path=root/'report.md', news_batch={}, graph_factory=Graph)
             signal = payload['signals']['HK.00700']
             self.assertTrue(signal['analysis_complete'])
             self.assertEqual(signal['workflow_skill']['name'], 'analyze-hk-trading-workflows')
