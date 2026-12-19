@@ -7,6 +7,10 @@ description: Use when reviewing TradeAgent-HK reports, investigating recurring W
 
 Use the Propose–Probe–Compose and reflection methods from [Google Research Harness2](https://github.com/google-research/harness2/tree/6868817518876de8fd170c6a8354daca273b6191). This repository skill guides development and report reviews. Run comparisons outside the live reporting pipeline.
 
+## Daily and weekly RSI review
+
+For the daily stock and options close review and the weekly RSI (Recursive Self-Improvement) review, use the [TradeAgent-HK daily and weekly RSI loop](../../DAILY_FLOW_AND_SKILLS.md#rsi-閉環每日結果回饋下一輪) as the source of truth. Read the prior private review result before choosing the next test; carry the observed result and next validation step forward. Keep stock direction, option execution, and confirmed trade results separate. Do not change live trading rules or publish private results.
+
 ## Review and improve
 
 1. **Baseline.** Read [retained lessons](references/lessons.md) and apply any matching cue. Record the Hong Kong date, commit, model/config and one observable problem. For reports, inspect the same-date research status, summary, production-health audit and usage ledger. For missing Telegram delivery, inspect the send claim and the confirmed receipt separately. Treat a claim without a receipt as an ambiguous send and stop automatic retries. Mark unavailable evidence.
